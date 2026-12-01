@@ -21,6 +21,9 @@
     var q = (location.search.match(/[?&]lang=(\w+)/) || [])[1];
     if (q && S.languages.indexOf(q) > -1) return q;
     try { var s = localStorage.getItem('lot-lang'); if (s && S.languages.indexOf(s) > -1) return s; } catch (e) {}
+    // first visit: a browser set to Uzbek opens the site in Uzbek
+    var nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
+    if (nl === 'uz' && S.languages.indexOf('uz') > -1) return 'uz';
     return S.defaultLang;
   }
   function t(v) {
@@ -61,6 +64,8 @@
 
   /* the film may be one file (string) or a landscape + portrait pair */
   function portrait() { return window.innerHeight > window.innerWidth * 1.1; }
+  // the film file for the current language (film.srcByLang), else the default one
+  function filmSrc() { return (F.srcByLang && F.srcByLang[lang]) || F.src; }
   function pick(v) { return !v ? '' : typeof v === 'string' ? v : (portrait() ? v.portrait || v.landscape : v.landscape || v.portrait); }
   // the landscape stand-in has black bars; the opened site crops them away (the frame "opens up")
   function openScale() { var lb = +F.letterbox || 0; return portrait() || !lb ? 1.06 : +(1 / (1 - 2 * lb)).toFixed(3); }
@@ -746,7 +751,7 @@
     box.className = 'film'; box.hidden = false;
     root.classList.add('lock'); document.body.classList.add('film-on');
     main.setAttribute('inert', ''); main.setAttribute('aria-hidden', 'true');
-    var src = pick(F.src);
+    var src = pick(filmSrc());
     if (vid.getAttribute('src') !== src) { vid.setAttribute('src', src); }
     vid.poster = pick(F.poster);
     if (F.portraitFit) vid.setAttribute('data-fit', F.portraitFit); else vid.removeAttribute('data-fit');
@@ -1024,7 +1029,20 @@
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (id === 'top' ? 0 : 40), behavior: reduce ? 'auto' : 'smooth' });
   }
 
-  /* ---------- language: re-render text; the film keeps playing where it is ---------- */
+  // load the matching film file (language or orientation changed) and carry on from the same moment
+  function swapFilm() {
+    var src = pick(filmSrc());
+    if (!vid || vid.getAttribute('src') === src) return;
+    var at = vid.currentTime, playing = !vid.paused;
+    vid.setAttribute('src', src); vid.poster = pick(F.poster);
+    vid.addEventListener('loadedmetadata', function once() {
+      vid.removeEventListener('loadedmetadata', once);
+      try { vid.currentTime = at; } catch (e) {}
+      if (playing) vid.play().catch(function () {});
+    });
+  }
+
+  /* ---------- language: re-render text; the film keeps playing where it is (in its own language's file) ---------- */
   function setLang(l) {
     if (l === lang) return;
     var y = window.scrollY;
@@ -1033,7 +1051,7 @@
     renderSite();
     if (details) $('#lbBody').innerHTML = detailsHTML();
     else if ($('#lightbox').classList.contains('lb-bk') && $('#lbBody .bk input')) openBook();
-    if (film.open && film.phase === 'film') renderPlayer();
+    if (film.open && film.phase === 'film') { renderPlayer(); swapFilm(); }
     else if (film.open) { var u = $('.fm-unlock', ui); if (u) u.innerHTML = heroInner(true); }
     document.body.classList.add('unlocked');
     window.scrollTo(0, y);
@@ -1106,15 +1124,7 @@
     wasPortrait = portrait();
     main.style.setProperty('--open', openScale());
     // phone rotated during the film: switch to the matching cut, same moment
-    if (film.open && film.phase === 'film' && typeof F.src !== 'string') {
-      var at = vid.currentTime, playing = !vid.paused;
-      vid.setAttribute('src', pick(F.src)); vid.poster = pick(F.poster);
-      vid.addEventListener('loadedmetadata', function once() {
-        vid.removeEventListener('loadedmetadata', once);
-        try { vid.currentTime = at; } catch (e) {}
-        if (playing) vid.play().catch(function () {});
-      });
-    }
+    if (film.open && film.phase === 'film' && typeof filmSrc() !== 'string') swapFilm();
   });
 
   /* ---------- boot ---------- */
