@@ -8,7 +8,7 @@
  */
 window.LEGACY = window.LEGACY || {};
 window.LEGACY.site = {
-  defaultLang: 'ru',
+  defaultLang: 'uz',
   languages: ['uz', 'ru', 'en'],
 
   /* ---------- interface ---------- */
