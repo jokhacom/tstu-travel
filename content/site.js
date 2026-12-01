@@ -88,6 +88,10 @@ window.LEGACY.site = {
     src: { landscape: 'video/temur-film-720.mp4?v=6', portrait: 'video/temur-film-480.mp4?v=6' },   // 720p for screens, a lighter 480p for upright phones   // bump ?v= when the file changes (browsers cache video for 7 days)
     poster: { landscape: 'img/film-poster.webp?v=5', portrait: 'img/film-poster.webp?v=5' },
     endFrame: { landscape: 'img/film-end.webp?v=5', portrait: 'img/film-end.webp?v=5' },
+    /* per-language film: the Uzbek cut has its titles, map and subtitles in Uzbek (same timing and sound).
+     * Languages not listed here use `src` / `endFrame` above. */
+    srcByLang: { uz: { landscape: 'video/temur-film-720-uz.mp4?v=1', portrait: 'video/temur-film-480-uz.mp4?v=1' } },
+    endFrameByLang: { uz: { landscape: 'img/film-end-uz.webp?v=1', portrait: 'img/film-end-uz.webp?v=1' } },
     letterbox: 0,
     portraitFit: 'contain',
     ownTitle: true,   // the film ends on its own title card, so the site does not lay its title over it when it opens
