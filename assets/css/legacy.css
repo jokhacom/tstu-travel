@@ -295,7 +295,10 @@ body.unlocked .uh-scroll { opacity: .6; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-@media (max-width: 520px) { .hud .langs { display: none; } .hud .sound { display: none; } }
+/* phones: the language switch stays in the header (compact), so UZ / RU / EN is always one tap away */
+@media (max-width: 520px) { .hud .langs { margin-right: 0; gap: 0; } .hud .langs button { font-size: 10px; letter-spacing: .08em; padding: 8px 5px; } .hud .sound { display: none; } }
+@media (max-width: 400px) { .hud .wordmark { font-size: 11px; letter-spacing: .12em; } }
+@media (max-width: 370px) { .hud .wordmark { font-size: 10px; letter-spacing: .08em; } }
 
 /* ================= MASTER'S STAR (loyalty) ================= */
 .zs { display: grid; grid-template-columns: minmax(180px, 300px) 1fr; gap: clamp(28px, 5vw, 70px); align-items: center; margin: 70px 0 10px; padding: clamp(26px, 4vw, 50px); border: 1px solid rgba(36,87,216,.4); background: radial-gradient(70% 90% at 15% 50%, rgba(36,87,216,.22), transparent 70%), var(--midnight); }
