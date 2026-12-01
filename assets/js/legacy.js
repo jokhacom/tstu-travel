@@ -21,9 +21,7 @@
     var q = (location.search.match(/[?&]lang=(\w+)/) || [])[1];
     if (q && S.languages.indexOf(q) > -1) return q;
     try { var s = localStorage.getItem('lot-lang'); if (s && S.languages.indexOf(s) > -1) return s; } catch (e) {}
-    // first visit: a browser set to Uzbek opens the site in Uzbek
-    var nl = String((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
-    if (nl === 'uz' && S.languages.indexOf('uz') > -1) return 'uz';
+    // otherwise the site opens in its default language (Uzbek); a visitor's own switch is remembered above
     return S.defaultLang;
   }
   function t(v) {
