@@ -89,7 +89,7 @@
   var heroI = 0, heroTimer = 0, heroPkg = 0;
   function heroSlides() { return (S.heroSlides || []).filter(function (h) { return PH[h.image]; }); }
   function renderHero() {
-    var E = F.endFrame || F.poster || {}, SL = heroSlides(), L = S.journey.labels, H = S.hero || {};
+    var E = (F.endFrameByLang && F.endFrameByLang[lang]) || F.endFrame || F.poster || {}, SL = heroSlides(), L = S.journey.labels, H = S.hero || {};
     var land = typeof E === 'string' ? E : E.landscape, port = typeof E === 'string' ? E : E.portrait;
     var night = land || port ? '<picture class="hx-night">' + (port ? '<source media="(max-aspect-ratio: 10/11)" srcset="' + esc(port) + '">' : '') +
       '<img src="' + esc(land || port) + '" alt="" decoding="async"></picture>' : '';
